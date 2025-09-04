@@ -1,0 +1,12 @@
+
+
+
+P2P
+
+Player
+
+Music library
+
+Settings
+
+Deploy data to decentralized db

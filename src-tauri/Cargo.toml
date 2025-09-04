@@ -1,0 +1,31 @@
+[package]
+name = "napster-tauri"
+version = "0.0.0"
+description = "A Tauri App"
+authors = ["you"]
+license = ""
+repository = ""
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[build-dependencies]
+tauri-build = { version = "2.0.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.0.0", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+ethers = "2"
+hex = "0.4"
+sha2 = "0.10"
+dotenvy = "0.15"
+base64 = "0.21"
+tempfile = "3.8"
+
+# Include your existing royalty-demo library
+royalty-demo = { path = ".." }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

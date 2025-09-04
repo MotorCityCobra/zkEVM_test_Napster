@@ -1,0 +1,22 @@
+[package]
+name = "royalty-demo"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+members = [
+    "src-tauri"
+]
+
+[dependencies]
+ethers = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+dotenvy = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+eyre = "0.6"
+clap = { version = "4.5", features = ["derive"] }
+color-eyre = "0.6"   # optional but nice
+
+

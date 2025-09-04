@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Napster - Audio Royalty System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+        
+        .file-input {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-input:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .file-input.dragover {
+            background: rgba(255, 255, 255, 1);
+            border-color: #667eea;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+        }
+        
+        .status.info {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid rgba(33, 150, 243, 0.5);
+        }
+        
+        .fingerprint-display, .workid-display {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .env-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .debug-info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Napster</h1>
+        <p style="text-align: center; margin-bottom: 30px; font-size: 1.2em;">
+            Audio Royalty System - Upload and manage your music on the blockchain
+        </p>
+        
+        <div class="env-info">
+            <strong>Configuration:</strong> RPC, Chain ID, and Artist Address are set in the backend .env file
+        </div>
+        
+        <div id="debugInfo" class="debug-info">
+            <strong>Debug Info:</strong><br>
+            <span id="tauriStatus">Checking Tauri status...</span><br>
+            <span id="windowInfo">Loading...</span>
+        </div>
+        
+        <form id="uploadForm">
+            <div class="form-group">
+                <label for="audioFile">Audio File:</label>
+                <div class="file-input" id="fileDropZone">
+                    <input type="file" id="audioFile" accept="audio/*" style="display: none;">
+                    <div id="fileText">Click to select or drag & drop audio file</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="payAmount">Payment Amount (ETH):</label>
+                <input type="text" id="payAmount" placeholder="0.001" value="0.001" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="privateKey">Private Key:</label>
+                <input type="password" id="privateKey" placeholder="0x..." required>
+            </div>
+            
+            <button type="submit" class="upload-btn" id="uploadBtn">
+                🚀 Upload & Deploy Contract
+            </button>
+        </form>
+        
+        <div id="status" class="status" style="display: none;"></div>
+        <div id="fingerprint" class="fingerprint-display" style="display: none;"></div>
+        <div id="workid" class="workid-display" style="display: none;"></div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let tauriAvailable = false;
+        
+        // Debug function to check Tauri status
+        function updateDebugInfo() {
+            const tauriStatus = document.getElementById('tauriStatus');
+            const windowInfo = document.getElementById('windowInfo');
+            
+            // Check Tauri availability
+        if (typeof window.__TAURI__ !== 'undefined') {
+            tauriStatus.textContent = '✅ Tauri is available';
+            tauriAvailable = true;
+        } else {
+            tauriStatus.textContent = '❌ Tauri is not available';
+            tauriAvailable = false;
+        }
+            
+            // Show window object info
+            windowInfo.textContent = `Window object keys: ${Object.keys(window).filter(k => k.includes('TAURI')).join(', ') || 'None'}`;
+        }
+        
+        // Update debug info when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDebugInfo();
+            
+            // Check again after a short delay (Tauri might load after page)
+            setTimeout(updateDebugInfo, 1000);
+            setTimeout(updateDebugInfo, 2000);
+        });
+        
+        // File drag and drop functionality
+        const fileDropZone = document.getElementById('fileDropZone');
+        const fileInput = document.getElementById('audioFile');
+        const fileText = document.getElementById('fileText');
+        
+        fileDropZone.addEventListener('click', () => fileInput.click());
+        
+        fileDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileDropZone.classList.add('dragover');
+        });
+        
+        fileDropZone.addEventListener('dragleave', () => {
+            fileDropZone.classList.remove('dragover');
+        });
+        
+        fileDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileDropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelection(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+        
+        function handleFileSelection(file) {
+            selectedFile = file;
+            fileText.textContent = file.name;
+        }
+        
+        // Convert file to base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    // Remove data:audio/...;base64, prefix
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+        
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const uploadBtn = document.getElementById('uploadBtn');
+            const status = document.getElementById('status');
+            const fingerprint = document.getElementById('fingerprint');
+            const workid = document.getElementById('workid');
+            
+            // Update debug info
+            updateDebugInfo();
+            
+            // Check if file is selected
+            if (!selectedFile) {
+                status.style.display = 'block';
+                status.className = 'status error';
+                status.textContent = '❌ Error: Please select an audio file';
+                return;
+            }
+            
+            // Check if Tauri is available
+            if (!tauriAvailable) {
+                status.style.display = 'block';
+                status.className = 'status error';
+                status.textContent = '❌ Error: Tauri is not available. Please run this through the Tauri desktop application.';
+                return;
+            }
+            
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '⏳ Processing...';
+            
+            status.style.display = 'block';
+            status.className = 'status info';
+            status.textContent = 'Converting file and generating fingerprint...';
+            
+            try {
+                // Convert file to base64
+                const base64Content = await fileToBase64(selectedFile);
+                
+                // Get form data
+                const formData = {
+                    audio_file_content: base64Content,
+                    audio_file_name: selectedFile.name,
+                    pay_amount: document.getElementById('payAmount').value,
+                    private_key: document.getElementById('privateKey').value
+                };
+                
+                // Call Tauri command
+                // const response = await window.__TAURI__.invoke('upload_audio', formData);
+                const response = await window.__TAURI__.core.invoke('upload_audio', { request: formData });
+                if (response.success) {
+                    status.className = 'status success';
+                    status.textContent = `✅ ${response.message}`;
+                    
+                    if (response.fingerprint) {
+                        fingerprint.style.display = 'block';
+                        fingerprint.innerHTML = `<strong>Fingerprint:</strong><br>${response.fingerprint}`;
+                    }
+                    
+                    if (response.work_id) {
+                        workid.style.display = 'block';
+                        workid.innerHTML = `<strong>WORK_ID (Auto-generated):</strong><br>${response.work_id}`;
+                    }
+                    
+                    if (response.contract_address) {
+                        status.textContent += ` Contract: ${response.contract_address}`;
+                    }
+                } else {
+                    throw new Error(response.message);
+                }
+                
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = `❌ Error: ${error.message}`;
+                console.error('Upload error:', error);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '🚀 Upload & Deploy Contract';
+            }
+        });
+    </script>
+</body>
+</html>
